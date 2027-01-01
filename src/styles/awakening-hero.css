@@ -1,0 +1,81 @@
+/* ==========================================================================
+   TRACES'27 — THE AWAKENING OF MJÖLNIR (Automatic opening reveal)
+   Exact pedestal contact anchor measured from /brand/stone.png inside the
+   shared 16:9 scene wrapper (width: max(100%, 177.7778dvh); height: max(100%, 56.25vw)).
+   ========================================================================== */
+
+/* Perspective elliptical shockwave originating from pedestal top slab */
+.awakening-shockwave {
+  display: none;
+}
+
+/* Subtle physical contact shadow sitting directly on top of the stone slab */
+.awakening-contact-shadow {
+  position: absolute;
+  left: 49.6%;
+  top: 60.9%;
+  width: 9.2%;
+  height: 2.2%;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.85) 0%,
+    rgba(0, 0, 0, 0.45) 55%,
+    transparent 100%
+  );
+  z-index: 26;
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* Hammer resting EXACTLY on the upper horizontal slab of /brand/stone.png
+   (slab center is left: 49.6%, top: 61.2%, slab width: ~10.5% of 16:9 image).
+   The photorealistic mjolnir.jpg render has generous black margins around the
+   hammer, so width is 17.5% and translate(-46%, -74%) seats the metallic head's
+   lower bevel flush on top of the carved stone slab. */
+.awakening-mjolnir-wrap {
+  position: absolute;
+  left: 49.6%;
+  top: 61.2%;
+  width: 17.5%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-46%, -74%);
+  transform-origin: 46% 74%;
+  z-index: 30;
+  pointer-events: none;
+  mix-blend-mode: normal;
+  will-change: transform, opacity;
+}
+
+/* Realistic raster Mjölnir with crisp forged-steel contrast */
+.awakening-mjolnir-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: contrast(1.12) saturate(1.06) drop-shadow(0 14px 24px rgba(0, 0, 0, 0.85));
+  user-select: none;
+}
+
+/* Pedestal engraved cracks & subtle cyan-gold TRACES handprint (front face of stone.png) */
+.awakening-pedestal-fx {
+  position: absolute;
+  left: 49.6%;
+  top: 61.8%;
+  width: 12.5%;
+  aspect-ratio: 2 / 1;
+  transform: translate(-50%, 0);
+  z-index: 27;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+html.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .awakening-shockwave {
+    display: none !important;
+  }
+}

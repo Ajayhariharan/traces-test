@@ -1,0 +1,213 @@
+/* ==========================================================================
+   TRACES'27 — THE FORGING OF TCE (Architectural Blueprint Reveal)
+   Strictly scoped to .forging-* so no other homepage section is affected.
+   ========================================================================== */
+
+/* Midnight blueprint environment shown underneath the drawing before stone reveals */
+.forging-backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, transparent 74%, rgba(1, 3, 7, 0.72) 89%, #010307 100%),
+    radial-gradient(ellipse 75% 48% at 50% 34%, rgba(23, 52, 79, 0.42) 0%, transparent 72%),
+    radial-gradient(ellipse 65% 28% at 50% 78%, rgba(216, 167, 78, 0.08) 0%, transparent 70%),
+    linear-gradient(180deg, #020811 0%, #061526 36%, #0a1b2e 64%, #02050a 88%, #010307 100%);
+  pointer-events: none;
+}
+
+/* Golden transformation frontier sweeping right-to-left across the building */
+.forging-frontier {
+  position: absolute;
+  top: 4%;
+  bottom: 12%;
+  width: 3px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 18;
+  opacity: 0;
+  will-change: left, opacity;
+}
+
+.forging-frontier__core {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(255, 242, 200, 0.72) 14%,
+    #fff2c8 45%,
+    #ffd978 76%,
+    transparent 100%
+  );
+  box-shadow:
+    0 0 10px 2px rgba(255, 217, 120, 0.9),
+    0 0 28px 8px rgba(216, 167, 78, 0.46),
+    0 0 54px 16px rgba(130, 222, 255, 0.16);
+}
+
+/* Soft horizontal feathered bloom trailing along the boundary */
+.forging-frontier__halo {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -38px;
+  right: -38px;
+  background: radial-gradient(
+    ellipse 50% 52% at 50% 52%,
+    rgba(255, 217, 120, 0.28) 0%,
+    rgba(216, 167, 78, 0.12) 48%,
+    transparent 78%
+  );
+}
+
+/* Ground reflection glow beneath the frontier */
+.forging-frontier__ground {
+  position: absolute;
+  left: 50%;
+  bottom: -4%;
+  width: 180px;
+  height: 36px;
+  transform: translateX(-50%);
+  border-radius: 9999px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 217, 120, 0.42) 0%,
+    rgba(216, 167, 78, 0.14) 55%,
+    transparent 80%
+  );
+}
+
+/* Subtle blueprint SVG styling (GPU-friendly — no heavy blur filters) */
+.forging-blueprint-svg {
+  pointer-events: none;
+  user-select: none;
+  will-change: clip-path, opacity;
+}
+
+.forging-line-primary {
+  stroke: #ffd978;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.forging-line-secondary {
+  stroke: #e6ad50;
+  stroke-width: 1.05;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.forging-line-guide {
+  stroke: #8e6c37;
+  stroke-width: 0.7;
+  stroke-dasharray: 6 6;
+}
+
+.forging-line-accent {
+  stroke: #fff2c8;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Preserved editorial typography for TWO DAYS. NINE CLUBS. ONE ARENA. */
+.forging-caption {
+  position: absolute;
+  z-index: 26;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+@media (max-width: 767px) {
+  .forging-frontier__halo {
+    left: -18px;
+    right: -18px;
+  }
+  .forging-line-primary {
+    stroke-width: 2.4;
+  }
+  .forging-line-secondary {
+    stroke-width: 1.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .forging-frontier {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   Scroll-controlled Cinematic Dome Focus Overlays (opacity starts strictly at 0)
+   ========================================================================== */
+.tce-bottom-focus-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 16;
+  will-change: opacity;
+  background: linear-gradient(
+    to top,
+    rgba(2, 5, 12, 0.90) 0%,
+    rgba(3, 7, 15, 0.76) 14%,
+    rgba(4, 9, 18, 0.48) 28%,
+    rgba(5, 10, 20, 0.20) 42%,
+    rgba(5, 10, 20, 0.06) 54%,
+    rgba(5, 10, 20, 0.00) 64%,
+    transparent 100%
+  );
+}
+
+/* Restrained warm sunset dome emphasis centered on finial/dome (50%, 28%) */
+.tce-dome-emphasis {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 15;
+  will-change: opacity;
+  background: radial-gradient(
+    ellipse 34% 26% at 50% 28%,
+    rgba(255, 213, 145, 0.09) 0%,
+    rgba(255, 213, 145, 0.03) 55%,
+    transparent 100%
+  );
+}
+
+@media (max-width: 767px) {
+  .tce-bottom-focus-overlay {
+    background: linear-gradient(
+      to top,
+      rgba(2, 5, 12, 0.88) 0%,
+      rgba(3, 7, 15, 0.72) 15%,
+      rgba(4, 9, 18, 0.42) 30%,
+      rgba(5, 10, 20, 0.14) 44%,
+      transparent 58%
+    );
+  }
+}
+
+/* Aligned 1672x941 building + blueprint frame */
+.tce-building-frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -53.5%);
+  width: max(100vw, 177.6833vh);
+  height: max(56.2799vw, 100vh);
+}
+
+@media (max-width: 767px) {
+  .tce-building-frame {
+    transform: translate(-50%, -50%);
+    width: max(100vw, 118vh);
+    height: max(56.2799vw, 66.4vh);
+  }
+}

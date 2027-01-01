@@ -1,0 +1,124 @@
+/* ==========================================================================
+   THE ASCENSION OF ASGARD — "IT'S TCE FEST" Scroll-Driven Title Sequence
+   Scoped exclusively to the TCE building reveal section in Home.tsx.
+   ========================================================================== */
+
+.asgard-gold-text {
+  font-family: var(--font-display, "Cinzel", serif);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 0.96;
+  white-space: nowrap;
+  color: #f6dc8d;
+  text-shadow:
+    0 1px 0 #fff6d6,
+    0 2px 0 #c99438,
+    0 4px 12px rgba(0, 0, 0, 0.92),
+    0 0 22px rgba(244, 209, 122, 0.45);
+}
+
+/* Outline layer used during Phase 04 — The Birth of TCE */
+.asgard-gold-outline {
+  font-family: var(--font-display, "Cinzel", serif);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 0.96;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.75px #fff0bc;
+  filter: drop-shadow(0 0 14px rgba(244, 209, 122, 0.85))
+    drop-shadow(0 0 28px rgba(255, 240, 188, 0.45));
+}
+
+/* Single continuous diagonal metallic light sweep across the assembled title */
+.asgard-shine-text {
+  font-family: var(--font-display, "Cinzel", serif);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 0.96;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  background-image: linear-gradient(
+    112deg,
+    transparent 0%,
+    transparent 38%,
+    rgba(255, 252, 236, 0.96) 49%,
+    rgba(255, 234, 168, 0.75) 54%,
+    transparent 62%,
+    transparent 100%
+  );
+  background-size: 260% 100%;
+  background-position: 160% 0%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  will-change: background-position, opacity;
+}
+
+.asgard-perspective-stage {
+  perspective: 1200px;
+}
+
+.asgard-word-group {
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+.asgard-letter {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+/* Responsive extended sky backdrop revealed during Phase 03 camera pullback */
+.asgard-sky-extension {
+  background: linear-gradient(
+    180deg,
+    #050a14 0%,
+    #081222 45%,
+    #0e1b30 78%,
+    #14243b 100%
+  );
+}
+
+/* Soft vertical feather at the top edge of the building wrapper so pullback never shows a seam */
+.asgard-top-feather {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.45) 4%,
+    #000000 11%,
+    #000000 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.45) 4%,
+    #000000 11%,
+    #000000 100%
+  );
+}
+
+/* Mobile GPU optimisation: lighten multi-stacked drop-shadows while keeping desktop HIGH identical */
+@media (max-width: 767px) {
+  .asgard-gold-text {
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.85));
+  }
+  .asgard-gold-outline {
+    filter: drop-shadow(0 0 8px rgba(244, 209, 122, 0.65));
+  }
+}
+
+html[data-quality="LITE"] .asgard-gold-text,
+html[data-quality="BALANCED"] .asgard-gold-text {
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.85));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .asgard-shine-text {
+    display: none !important;
+  }
+}

@@ -1,0 +1,39 @@
+.thor-cursor-anchor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  user-select: none;
+  z-index: 2147483647;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 150ms ease;
+}
+
+/* Anchor the SVG tip at the mouse position across all desktop sizes. */
+.thor-cursor-body {
+  position: absolute;
+  width: 16px;
+  height: 24px;
+  left: -1px;
+  top: -1px;
+  overflow: visible;
+  filter: drop-shadow(0 1px 1px #0009);
+}
+
+.thor-cursor-hover .thor-cursor-body,
+.thor-cursor-striking .thor-cursor-body {
+  filter: brightness(1.15) drop-shadow(0 0 2px #50dbff);
+}
+
+.thor-cursor-anchor.thor-cursor-hidden-text {
+  opacity: 0 !important;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .thor-cursor-anchor {
+    display: none;
+  }
+}
