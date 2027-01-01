@@ -22,7 +22,7 @@ const CORS = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const MASTER_ADMIN_ID = (Deno.env.get("MASTER_ADMIN_ID") ?? "admin@traces.test").toLowerCase();
+const MASTER_ADMIN_ID = (Deno.env.get("MASTER_ADMIN_ID") ?? "imxeus@gmail.com").toLowerCase();
 // Canonical coordinator name (lowercased) -> assigned event slugs
 const COORDINATOR_EVENTS: Record<string, string[]> = {
   "janice ann amal sherin v": ["solo-singing"],
@@ -298,7 +298,7 @@ Deno.serve(async (req) => {
     return json({ ok: true, participant: data ?? null });
   }
 
-  const soloEvents = new Set(["solo-singing", "tarang", "groovex", "one-man-show", "3-pic-story", "symmetry"]);
+  const soloEvents = new Set(["solo-singing", "groovex", "one-man-show", "3-pic-story", "symmetry"]);
   if (action === "participant_save_solo") {
     const session = await requireSession(["Participant"]);
     if (!session) return json({ ok: false, error: "Unauthorized" }, 401);
@@ -584,6 +584,9 @@ Deno.serve(async (req) => {
       .insert(insertRow)
       .select("*")
       .single();
+    if (error?.code === "23505" && error.message.includes("teams_unique_name")) {
+      return json({ ok: false, error: "That team name is already taken. Choose a different name." }, 409);
+    }
     if (error || !team) return json({ ok: false, error: error?.message ?? "Create failed" }, 400);
 
     const { error: memErr } = await db.from("team_members").insert(
@@ -667,6 +670,9 @@ Deno.serve(async (req) => {
     if (team.is_locked) return json({ ok: false, error: "Team is locked" }, 403);
 
     const { error } = await db.from("teams").update({ team_name: teamName, updated_at: new Date().toISOString() }).eq("id", teamId);
+    if (error?.code === "23505" && error.message.includes("teams_unique_name")) {
+      return json({ ok: false, error: "That team name is already taken. Choose a different name." }, 409);
+    }
     if (error) return json({ ok: false, error: error.message }, 400);
 
     const { data: allMembers } = await db.from("team_members").select("*").eq("team_id", teamId);

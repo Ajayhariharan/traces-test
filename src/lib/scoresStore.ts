@@ -7,7 +7,7 @@ import { callBackendApi, getApiToken, isProtectedBackendRequired, setApiToken } 
 
 export type AdminRole = "Admin" | "Faculty" | "Coordinator";
 
-export const MASTER_ADMIN_ID = "admin@traces.test";
+export const MASTER_ADMIN_ID = "imxeus@gmail.com";
 
 export interface AdminSession {
   name: string;
