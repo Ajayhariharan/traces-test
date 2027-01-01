@@ -1,3 +1,4 @@
+import { testConfig } from "../login-source.mjs";
 import { loginParticipant } from "../participant-login.mjs";
 
 export async function handler(event) {
@@ -8,10 +9,6 @@ export async function handler(event) {
   try { data = JSON.parse(event.body || "{}"); }
   catch { return json(400, {error:"Invalid input"}); }
   if (data?.action !== "participant_login") return json(403, {error:"Sheet access disabled on test site"});
-  const result = await loginParticipant(data, {
-    VITE_ENABLE_BACKEND_SECURITY: "true",
-    VITE_SUPABASE_URL: "https://lhxrfssvmcjvoequadng.supabase.co",
-    VITE_SUPABASE_ANON_KEY: process.env.VITE_SUPABASE_ANON_KEY,
-  });
+  const result = await loginParticipant(data, testConfig(process.env), event.headers?.["x-nf-client-connection-ip"] || "unknown");
   return json(result.status, result.body);
 }

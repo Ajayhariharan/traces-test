@@ -1,5 +1,6 @@
 import { MissionDayGrid } from "@/components/MissionDayGrid";
 import { useEffect, useMemo, useState } from "react";
+import { Copy as CopyIcon, Check as CopiedIcon } from "lucide-react";
 import QRCode from "qrcode";
 import {
   AlertCircle,
@@ -43,6 +44,16 @@ import {
   removeMemberFromTeam,
   type TeamRecord,
 } from "@/lib/teamDb";
+
+function ProfileEmail({ address }: { address?: string }) {
+  if (!address) return null;
+  return (
+    <span className="inline-flex min-w-0 max-w-full items-center gap-1.5 text-xs text-slate-300">
+      <Mail aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[#D4B074]" />
+      <span className="[overflow-wrap:anywhere]">{address}</span>
+    </span>
+  );
+}
 
 export function Dashboard({
   participant,
@@ -230,17 +241,11 @@ export function Dashboard({
   return (
     <main className="relative min-h-screen w-full px-4 pt-24 pb-24 sm:px-8 lg:px-12">
       <div className="w-full space-y-6">
-        {/* Compact Participant Greeting */}
+        <ParticipantIdCard id={participant.participantId} />
         <section className="profile-celtic-card overflow-hidden">
           <div className="p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="rounded-md border border-[#D4B074]/45 bg-[#0F6B56]/15 px-2 py-0.5 font-mono-hud text-[11px] font-semibold text-[#D4B074]">
-                    {participant.participantId}
-                  </span>
-                </div>
-
                 <h1 className="font-display text-xl font-bold text-white sm:text-2xl">
                   Welcome, {participant.fullName}
                 </h1>
@@ -261,12 +266,7 @@ export function Dashboard({
                     <Phone className="h-3.5 w-3.5 text-[#94A3B8]" />
                     {participant.maskedMobile}
                   </span>
-                  {participant.email ? (
-                    <span className="inline-flex items-center gap-1.5">
-                      <Mail className="h-3.5 w-3.5 text-[#D4B074]" />
-                      {participant.email}
-                    </span>
-                  ) : null}
+                  <ProfileEmail address={participant.email} />
                 </div>
               </div>
 
@@ -431,15 +431,18 @@ export function Dashboard({
                               : "border-sky-300/20 bg-[#071011]/70"
                           }`}
                         >
-                          <div className="flex min-w-0 items-center gap-2">
-                            <p className="truncate font-display text-sm font-bold text-white">
-                              {member.fullName}
-                            </p>
-                            {isYou ? (
-                              <span className="shrink-0 rounded bg-[#6EE7B7]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#BFF0D5] uppercase">
-                                You
-                              </span>
-                            ) : null}
+                          <div className="flex min-w-0 flex-col gap-1">
+                            <div className="flex min-w-0 items-center gap-2">
+                              <p className="truncate font-display text-sm font-bold text-white">
+                                {member.fullName}
+                              </p>
+                              {isYou ? (
+                                <span className="shrink-0 rounded bg-[#6EE7B7]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#BFF0D5] uppercase">
+                                  You
+                                </span>
+                              ) : null}
+                            </div>
+                            <ProfileEmail address={isYou ? participant.email : ("email" in member ? member.email : undefined)} />
                           </div>
 
                           <div className="flex items-center gap-1.5 text-xs">
@@ -936,5 +939,45 @@ export function Dashboard({
         </div>
       ) : null}
     </main>
+  );
+}
+
+function ParticipantIdCard({ id }: { id: string }) {
+  const [feedback, setFeedback] = useState("");
+  useEffect(() => {
+    if (!feedback) return;
+    const timer = window.setTimeout(() => setFeedback(""), 3200);
+    return () => window.clearTimeout(timer);
+  }, [feedback]);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(id);
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(document.getElementById("profile-id")!);
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      let copied = false;
+      try { copied = !!selection && document.execCommand("copy"); } catch { /* manual selection */ }
+      if (!copied) {
+        setFeedback("Select the ID and copy it manually.");
+        return;
+      }
+      selection?.removeAllRanges();
+    }
+    setFeedback("ID Copied!");
+  }
+  return (
+    <section className="rounded-2xl border border-[#d4b074]/70 bg-gradient-to-br from-[#362a17] via-[#111819] to-[#071011] p-4 text-center shadow-[0_0_22px_#d4b07420,inset_0_0_22px_#d4b07410]">
+      <h2 className="font-mono-hud text-xs tracking-[.2em] text-[#d4b074]">YOUR PARTICIPANT ID</h2>
+      <div className="my-2 flex items-center justify-center gap-3">
+        <strong id="profile-id" className="select-all font-mono text-3xl tracking-widest text-[#ffe1a2] drop-shadow-[0_0_10px_#ffcf6066] sm:text-4xl">{id}</strong>
+        <button type="button" onClick={copy} aria-label="Copy participant ID" className="rounded-xl border border-[#d4b074]/50 p-3 text-[#ffe1a2] hover:bg-[#d4b074]/15">
+          {feedback === "ID Copied!" ? <CopiedIcon size={18}/> : <CopyIcon size={18}/>}
+        </button>
+      </div>
+      <p role="status" className="text-xs text-[#E2D6BE] sm:text-sm">{feedback || "Use this ID for team formation, event participation and check-in."}</p>
+    </section>
   );
 }

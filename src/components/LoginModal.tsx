@@ -86,6 +86,7 @@ export function LoginModal({
 
   const handleSubmitParticipant = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     setLoading(true);
     setError(null);
     try {
@@ -105,7 +106,9 @@ export function LoginModal({
         error?: string;
       };
       if (!res.ok || !json.authenticated || !json.participant) {
-        setError(json.error || "Details don't match");
+        setError(res.status === 429 ? "Too many attempts. Please wait a minute and try again."
+          : [400, 401, 409].includes(res.status) && json.error ? json.error
+          : "Unable to log in at the moment. Please try again shortly.");
         return;
       }
       setApiToken(json.token ?? null);
@@ -113,7 +116,7 @@ export function LoginModal({
       setSecret("");
       onAuthenticated(json.participant);
     } catch {
-      setError("Unable to reach live login endpoint.");
+      setError("Unable to log in at the moment. Please try again shortly.");
     } finally {
       setLoading(false);
     }
@@ -197,7 +200,7 @@ export function LoginModal({
                   htmlFor="asm-pid"
                   className="block text-[9.5px] font-semibold text-[#E2E8F0] sm:text-[11.5px]"
                 >
-                  Participant ID
+                  Registered Email or Participant ID
                 </label>
                 <div className="relative">
                   <BadgeCheck className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[#6EE7B7] sm:left-3 sm:h-4 sm:w-4" />
@@ -208,7 +211,7 @@ export function LoginModal({
                     autoComplete="username"
                     value={participantId}
                     onChange={(e) => setParticipantId(e.target.value)}
-                    placeholder="e.g. TX00000"
+                    placeholder="Enter your email or Participant ID" maxLength={254} autoCapitalize="none" spellCheck={false}
                     className="h-8 w-full rounded-md border border-[#A1D0B5]/35 bg-[#071011]/88 pr-2 pl-7.5 text-[11px] text-[#F2ECE1] placeholder:text-[10px] placeholder:text-[#7f938a] focus:border-[#6EE7B7] focus:outline-none sm:h-10 sm:rounded-lg sm:pr-3 sm:pl-9 sm:text-sm sm:placeholder:text-sm"
                   />
                 </div>
@@ -227,7 +230,7 @@ export function LoginModal({
                     id="asm-secret"
                     type="text"
                     required
-                    autoComplete="bday"
+                    autoComplete="off" maxLength={10}
                     value={secret}
                     onChange={(e) => setSecret(e.target.value)}
                     placeholder="YYYY-MM-DD / DD/MM/YYYY"
@@ -384,7 +387,7 @@ export function LoginModal({
     mode === "participant" ? (
       <div className="w-full max-w-[460px] rounded-xl border border-[#A1D0B5]/25 bg-[#071011]/85 px-4 py-2.5 text-center text-[11px] leading-relaxed text-[#C7D7D0] shadow-lg backdrop-blur-sm sm:text-xs">
         <span className="font-semibold text-[#D4B074]">Note:</span>{" "}
-        Register first — a Participant ID will be generated at the end. Use that ID as your username and your Date of Birth (YYYY-MM-DD or DD/MM/YYYY) as your password to sign in.
+        Sign in with your registered email or Participant ID and date of birth (YYYY-MM-DD or DD/MM/YYYY). Your ID appears in your profile.
       </div>
     ) : null;
 

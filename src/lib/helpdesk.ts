@@ -106,7 +106,7 @@ function buildChunks(): KnowledgeChunk[] {
       id: "core-id-format",
       title: "Participant / Registration ID Format",
       topic: "id_format",
-      text: `Confirmed ${BRAND.name} IDs use TB (Boy), TG (Girl), or TU (Prefer not to say) followed by 4 digits (e.g., TB5821), and Google Form IDs follow TRACES27... format. Log in using your Participant ID and Date of Birth.`,
+      text: "Sign in with your registered email or Participant ID and date of birth. Find your ID at the top of your profile.",
       keywords: ["id", "registration id", "participant id", "tb", "tg", "tu", "format", "login", "sign in", "dob", "phone", "mobile", "pass"],
       action: { type: "login", label: "Open Participant Login" },
     },
@@ -230,7 +230,7 @@ export function answerHelpDeskQuestion(rawQuery: string): HelpDeskAnswer {
 
   if (looksLikePiiRequest(query)) {
     return {
-      text: "I cannot reveal participant personal details (mobile, email, DOB, payment, or bank info). To view your own pass securely, sign in with your Participant ID and Date of Birth.",
+      text: "I cannot reveal participant personal details (mobile, email, DOB, payment, or bank info). To view your own pass securely, sign in with your registered email or Participant ID and Date of Birth.",
       actions: [{ type: "login", label: "Open Participant Login" }],
       refusalOrFallback: false,
     };

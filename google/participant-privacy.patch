@@ -1,0 +1,42 @@
+--- a/supabase/functions/traces-api/index.ts
++++ b/supabase/functions/traces-api/index.ts
+@@ -101,6 +101,12 @@
+   return s.trim().replace(/\s+/g, " ").toLowerCase();
+ }
+
++function participantProfile(row: Record<string, unknown> | null) {
++  if (!row) return null;
++  const { dob: _dob, ...profile } = row;
++  return profile;
++}
++
+ Deno.serve(async (req) => {
+   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+   if (req.method !== "POST") return json({ ok: false, error: "Method not allowed" }, 405);
+@@ -279,7 +285,7 @@
+       assigned_events: [],
+     });
+     if (sessionError) return json({ ok: false, error: "Session creation failed." }, 503);
+-    return json({ ok: true, token: newToken, participant: data });
++    return json({ ok: true, token: newToken, participant: participantProfile(data) });
+   }
+
+   if (action === "logout") {
+@@ -296,7 +302,7 @@
+       .select("*")
+       .eq("participant_id", session.actor_id)
+       .maybeSingle();
+-    return json({ ok: true, participant: data ?? null });
++    return json({ ok: true, participant: participantProfile(data) });
+   }
+
+   const soloEvents = new Set(["solo-singing", "groovex", "one-man-show", "3-pic-story", "symmetry", "கவிப்போமா", "சொற்போர்"]);
+@@ -352,7 +358,7 @@
+       .select("*")
+       .single();
+     if (error) return json({ ok: false, error: error.message }, 500);
+-    return json({ ok: true, participant: data });
++    return json({ ok: true, participant: participantProfile(data) });
+   }
+
+   // --- Coordinator / Faculty / Admin Scoring & Management ---

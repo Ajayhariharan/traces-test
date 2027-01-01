@@ -1400,12 +1400,12 @@ export function RegisterPage({
               grants access across all {eventsData.length} missions (subject to schedule &amp;
               rulebook eligibility). Complete the official Google Form before{" "}
               <strong className="text-white">{siteConfig.registrationDeadline.display}</strong>, then
-              sign in using your Participant ID and Date of Birth.
+              sign in using your registered email or Participant ID and Date of Birth.
             </p>
             <ul className="space-y-2 text-sm text-[#CBD5E1]">
               <li>1. Click “Open Registration Form” below (opens in a new tab).</li>
               <li>2. Select your events and submit your details and payment verification.</li>
-              <li>3. Once issued your Participant ID, log in via Participant Login to view your pass.</li>
+              <li>3. Sign in with your registered email or Participant ID and date of birth to view your pass.</li>
             </ul>
 
             <div className="flex flex-wrap gap-3 pt-2">

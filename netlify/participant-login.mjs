@@ -1,29 +1,55 @@
 import { normalizeDob } from "./registration-sheet.mjs";
-import { importMissingParticipant, participantClient } from "./registration-sync.mjs";
+import { limited, resolveRegistration } from "./login-source.mjs";
+import { importBatch, prepareRegistrations, importMissingParticipant, participantClient } from "./registration-sync.mjs";
 
-const invalid = { status: 401, body: { error: "Invalid Participant ID or Date of Birth." } };
-const unavailable = { status: 503, body: { error: "Participant login is temporarily unavailable." } };
+const invalid = { status: 401, body: { error: "Invalid email, Participant ID or date of birth. Please check your details and try again." } };
+const unavailable = { status: 503, body: { error: "Unable to log in at the moment. Please try again shortly." } };
 
-export async function loginParticipant(input, env) {
-  const participantId = String(input.participantId ?? "").trim().toUpperCase();
-  const dob = normalizeDob(String(input.dob ?? input.secret ?? ""));
-  if (!participantId || !dob) return invalid;
+export async function loginParticipant(input, env, ip) {
+  if (ip && limited(ip)) return { status: 429, body: { error: "Too many attempts. Please wait a minute and try again." } };
+  const raw = input.participantId;
+  const date = input.dob ?? input.secret;
+  if (typeof raw !== "string" || typeof date !== "string" || raw.length > 300 || date.length > 20) return invalid;
+  const dob = normalizeDob(date);
+  const name = raw.trim();
+  const email = name.includes("@");
+  if (!name || !dob) return invalid;
+  if (email && (name.length > 254 || !/^[^\s@,;<>\x00-\x1f]+@[^\s@,;<>\x00-\x1f.]+(?:\.[^\s@,;<>\x00-\x1f.]+)+$/.test(name))) return invalid;
+  let participantId = name.toUpperCase();
+  if (!email && ip && !/^T[BGUX]\d{5}$/.test(participantId)) return invalid;
   const url = env.SUPABASE_URL || env.VITE_SUPABASE_URL;
   const protectedMode = env.VITE_ENABLE_BACKEND_SECURITY === "true";
   const key = protectedMode ? env.VITE_SUPABASE_ANON_KEY : env.SUPABASE_SERVICE_ROLE_KEY || env.VITE_SUPABASE_ANON_KEY;
   if (!url || !key) return unavailable;
 
   try {
-    let row, token;
+    let row, token, registration;
+    if (email) {
+      registration = await resolveRegistration(name.toLowerCase(), dob, env);
+      if (!registration) return invalid;
+      if (registration.ambiguous) return { status: 409, body: { error: "Please use your Participant ID or contact the organizers." } };
+      participantId = registration.participantId;
+    }
     if (protectedMode) {
       const endpoint = env.VITE_TRACES_API_URL || `${url}/functions/v1/traces-api`;
       const authenticate = () => fetch(endpoint, {
-        method: "POST",
+        method: "POST", signal: AbortSignal.timeout(10000),
         headers: { "Content-Type": "application/json", apikey: key, Authorization: `Bearer ${key}` },
         body: JSON.stringify({ action: "participant_login", participantId, dob }),
       });
       let response = await authenticate();
-      if (response.status === 401 && env.TRACES_IMPORT_TOKEN) {
+      if (response.status === 401 && env.TRACES_TEST_SCRIPT_URL) {
+        const failure = await response.json();
+        if (failure.ok !== false) return unavailable;
+        registration ??= await resolveRegistration(participantId, dob, env);
+        if (!registration) return invalid;
+        if (registration.ambiguous || !env.TRACES_IMPORT_TOKEN) return unavailable;
+        const rows = prepareRegistrations([registration]);
+        if (rows.length !== 1) return unavailable;
+        await importBatch(env, rows);
+        response = await authenticate();
+        if (!response.ok) return unavailable;
+      } else if (response.status === 401 && env.TRACES_IMPORT_TOKEN && !env.useTestAliases) {
         if (await importMissingParticipant(null, env, participantId, dob)) response = await authenticate();
       } else if (response.status === 401 && env.SUPABASE_SERVICE_ROLE_KEY) {
         const db = participantClient(env);
@@ -31,7 +57,9 @@ export async function loginParticipant(input, env) {
         if (error) return unavailable;
         if (!data && await importMissingParticipant(db, env, participantId, dob)) response = await authenticate();
       }
-      if (!response.ok) return response.status === 401 ? invalid : unavailable;
+      if (response.status === 401) return (await response.json()).ok === false ? invalid : unavailable;
+      if (response.status === 429) return { status: 429, body: { error: "Too many attempts." } };
+      if (!response.ok) return unavailable;
       const result = await response.json();
       if (!result.ok || !result.token) return unavailable;
       row = result.participant;
@@ -51,10 +79,11 @@ export async function loginParticipant(input, env) {
       }
       row = result.data;
     }
-    if (!row || row.participant_id !== participantId || normalizeDob(row.dob) !== dob) return invalid;
+    if (!row || row.participant_id !== participantId || (!protectedMode && normalizeDob(row.dob) !== dob)) return invalid;
     const participant = {
       participantId,
       fullName: row.full_name,
+      email: row.email || undefined,
       gender: row.gender || undefined,
       collegeName: row.college_name || "Participating College",
       department: row.department || "",

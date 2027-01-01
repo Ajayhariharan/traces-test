@@ -5,11 +5,11 @@ import { handler } from "../netlify/functions/lookup.mjs";
 
 const env = { SUPABASE_URL: "https://test.invalid", VITE_SUPABASE_ANON_KEY: "test" };
 const row = {
-  participant_id: "TEST001", full_name: "Test Participant", dob: "2001-04-03",
+  participant_id: "TX00001", full_name: "Test Participant", dob: "2001-04-03",
   college_name: "Test College", sheet_event_titles: ["Solo Singing"],
   selected_events: ["solo-singing", "symmetry", "groovex"],
 };
-const input = { participantId: " test001 ", dob: "03/04/2001" };
+const input = { participantId: " tx00001 ", dob: "03/04/2001" };
 
 test("login works without a Sheet and returns the app profile without DOB", async t => {
   Object.assign(process.env, env, { VITE_ENABLE_BACKEND_SECURITY: "false" });
@@ -26,7 +26,7 @@ test("login works without a Sheet and returns the app profile without DOB", asyn
   const url = new URL(fetchMock.mock.calls[0].arguments[0]);
   assert.equal(url.pathname, "/functions/v1/traces-api");
   assert.equal(result.token, "test-token");
-  assert.equal(JSON.parse(fetchMock.mock.calls[0].arguments[1].body).participantId,"TEST001");
+  assert.equal(JSON.parse(fetchMock.mock.calls[0].arguments[1].body).participantId,"TX00001");
 });
 
 test("invalid IDs, mismatched dates, missing dates and phone numbers fail", async t => {

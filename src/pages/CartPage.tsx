@@ -71,7 +71,7 @@ export function CartPage({
             Mission Cart
           </p>
           <p className="mt-2 text-sm leading-relaxed text-[#CFD9D2]">
-            Sign in with your Participant ID to view and manage your clash-free selected missions.
+            Sign in with your registered email or Participant ID to view and manage your clash-free selected missions.
           </p>
           <button
             type="button"

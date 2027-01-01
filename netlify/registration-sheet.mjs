@@ -45,7 +45,7 @@ export function parseRows(values) {
   const headers = (values[0] ?? []).map((h) => String(h ?? "").trim().toLowerCase().replace(/\s+/g, " "));
   const col = (fn) => headers.findIndex(fn);
   const iId = col((h) => h.includes("participant id"));
-  const iName = col((h) => h === "name of the participant" || h === "full name");
+  const iName = col((h) => h === "name of the participant" || h === "full name" || h === "name");
   const iEmail = col((h) => h === "email address" || h === "email" || h.includes("mail"));
   const iGender = col((h) => h === "gender");
   const iCollege = (() => {
