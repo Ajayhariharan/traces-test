@@ -32,7 +32,7 @@ export function Navbar({
   return (
     <>
     <header
-      className={`safe-top-pad fixed inset-x-0 top-0 w-full border-0 bg-[#060c0e]/55 ${
+      className={`safe-top-pad fixed inset-x-0 top-0 w-full border-0 bg-transparent ${
         sidebarOpen ? "z-[60]" : "z-40"
       }`}
     >

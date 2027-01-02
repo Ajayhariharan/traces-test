@@ -609,7 +609,7 @@ export const eventsData: EventItem[] = [
     coordinators: withCoordinatorPhonePolicy([
       {
         name: "Rakshith Manimaran",
-        photoUrl: "/coordinators/rakshith-manimaran.webp",
+        photoUrl: "/coordinators/rakshith-manimaran.jpg",
         gender: "male",
       },
       {
