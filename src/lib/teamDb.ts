@@ -108,22 +108,28 @@ export function memberEvents(team: TeamRecord | null | undefined, participantId:
   ) ?? [];
 }
 
+// A concurrent join can also trigger a conflict during create/add on older servers.
+function teamWriteError(error: string | undefined, fallback: string) {
+  return error?.replace(/ is already in team "[\s\S]*"\.$/i, " is already in a team.") || fallback;
+}
+
 /**
  * Check if a participant is already in ANY team (as leader or member).
  */
 async function checkParticipantTeamConflict(
   rawPid: string
-): Promise<{ ok: true; conflictTeamName: string | null } | { ok: false; error: string }> {
+): Promise<{ ok: true; inTeam: boolean } | { ok: false; error: string }> {
   const pid = rawPid.trim().toUpperCase();
   if (getApiToken()) {
-    const res = await callBackendApi<{ conflictTeamName?: string | null }>(
+    const res = await callBackendApi<{ inTeam?: boolean; conflictTeamName?: string | null }>(
       "team_check_conflict",
       { participantId: pid }
     );
     if (!res.ok) {
       return { ok: false, error: res.error || "Could not verify team membership status." };
     }
-    return { ok: true, conflictTeamName: res.data?.conflictTeamName ?? null };
+    // Older Edge deployments send a name. Only keep the membership flag.
+    return { ok: true, inTeam: res.data?.inTeam ?? Boolean(res.data?.conflictTeamName) };
   }
   if (isProtectedBackendRequired()) {
     return { ok: false, error: "Sign in to verify team membership status." };
@@ -139,32 +145,14 @@ async function checkParticipantTeamConflict(
     const [{ data: memRows, error: memErr }, { data: leadRows, error: leadErr }] =
       await Promise.all([
         supabase.from("team_members").select("team_id").eq("participant_id", pid).limit(1),
-        supabase.from("teams").select("id, team_name").eq("leader_id", pid).limit(1),
+        supabase.from("teams").select("id").eq("leader_id", pid).limit(1),
       ]);
 
     if (memErr || leadErr) {
       return { ok: false, error: "Could not verify team membership status. Please try again." };
     }
 
-    if (Array.isArray(leadRows) && leadRows.length > 0) {
-      return { ok: true, conflictTeamName: String(leadRows[0]!.team_name || "another team") };
-    }
-
-    if (Array.isArray(memRows) && memRows.length > 0) {
-      const teamId = String(memRows[0]!.team_id);
-      const { data: teamRow } = await supabase
-        .from("teams")
-        .select("team_name")
-        .eq("id", teamId)
-        .limit(1);
-      const name =
-        Array.isArray(teamRow) && teamRow[0]?.team_name
-          ? String(teamRow[0].team_name)
-          : "another team";
-      return { ok: true, conflictTeamName: name };
-    }
-
-    return { ok: true, conflictTeamName: null };
+    return { ok: true, inTeam: Boolean(leadRows?.length || memRows?.length) };
   } catch {
     return { ok: false, error: "Could not verify team membership status. Please try again." };
   }
@@ -208,10 +196,10 @@ export async function lookupParticipantById(
     if (!conflict.ok) {
       return { ok: false, error: conflict.error };
     }
-    if (conflict.conflictTeamName) {
+    if (conflict.inTeam) {
       return {
         ok: false,
-        error: `${json.participant.fullName} (${pid}) is already in team "${conflict.conflictTeamName}".`,
+        error: `${json.participant.fullName} (${pid}) is already in a team.`,
       };
     }
 
@@ -391,7 +379,7 @@ export async function createTeamWithMembers(
   const existing = await fetchTeamForParticipant(leaderId).catch(() => undefined);
   if (existing === undefined) return { ok: false, error: "Could not verify team membership." };
   if (existing) {
-    return { ok: false, error: `You are already in team "${existing.teamName}".` };
+    return { ok: false, error: `You are already in a team.` };
   }
 
   const dedupedMembers = initialMembers.filter(
@@ -422,10 +410,10 @@ export async function createTeamWithMembers(
     if (!conflict.ok) {
       return { ok: false, error: conflict.error };
     }
-    if (conflict.conflictTeamName) {
+    if (conflict.inTeam) {
       return {
         ok: false,
-        error: `${m.fullName} (${m.participantId}) is already in team "${conflict.conflictTeamName}".`,
+        error: `${m.fullName} (${m.participantId}) is already in a team.`,
       };
     }
   }
@@ -437,7 +425,7 @@ export async function createTeamWithMembers(
       members: allMembers,
     });
     if (!res.ok || !res.data?.team) {
-      return { ok: false, error: res.error || "Failed to create team in database." };
+      return { ok: false, error: teamWriteError(res.error, "Failed to create team in database.") };
     }
     const created: TeamRecord = {
       id: String(res.data.team.id),
@@ -557,10 +545,10 @@ export async function addMemberToTeam(
   if (!conflict.ok) {
     return { ok: false, error: conflict.error };
   }
-  if (conflict.conflictTeamName) {
+  if (conflict.inTeam) {
     return {
       ok: false,
-      error: `${member.fullName} (${pid}) is already in team "${conflict.conflictTeamName}".`,
+      error: `${member.fullName} (${pid}) is already in a team.`,
     };
   }
 
@@ -579,7 +567,7 @@ export async function addMemberToTeam(
       member: newMember,
     });
     if (!res.ok) {
-      return { ok: false, error: res.error || "Could not add teammate." };
+      return { ok: false, error: teamWriteError(res.error, "Could not add teammate.") };
     }
   } else if (isProtectedBackendRequired() && isUuid(team.id)) {
     return { ok: false, error: "Sign in as Team Leader to add teammates." };

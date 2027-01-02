@@ -88,3 +88,28 @@ test("six Unvoiced participants persist through save, reload and lock on the ori
   assert.deepEqual(memberEvents(locked, "P6"), ["unvoiced"]);
   assert.deepEqual(memberEvents(locked, "P7"), []);
 });
+
+test("membership warnings keep the participant identity and omit other team names", async t => {
+  const { addMemberToTeam, lookupParticipantById } = await loadTeamDb(t);
+  const member = { participantId: "TB00005", fullName: "Sample" };
+  const team = { id: "11111111-1111-1111-1111-111111111111", members: [] };
+  const expected = { ok: false, error: "Sample (TB00005) is already in a team." };
+  const previous = Object.getOwnPropertyDescriptor(globalThis, "window");
+  Object.defineProperty(globalThis, "window", { configurable: true, value: { sessionStorage: { getItem: () => "mock" } } });
+  t.after(() => {
+    if (previous) Object.defineProperty(globalThis, "window", previous);
+    else delete globalThis.window;
+  });
+  let conflict = { conflictTeamName: "Hidden Team" };
+  t.mock.method(globalThis, "fetch", async (_, init) => {
+    const { action } = JSON.parse(init.body);
+    if (action === "participant_info") return Response.json({ found: true, participant: member });
+    if (action === "team_check_conflict") return Response.json({ ok: true, ...conflict });
+    return Response.json({ ok: false, error: 'Sample (TB00005) is already in team "Hidden Team".' }, { status: 409 });
+  });
+  assert.deepEqual(await lookupParticipantById(member.participantId, "mock@example.org"), expected);
+  conflict = { inTeam: true };
+  assert.deepEqual(await addMemberToTeam(team, member), expected);
+  conflict = { inTeam: false };
+  assert.deepEqual(await addMemberToTeam(team, member), expected);
+});

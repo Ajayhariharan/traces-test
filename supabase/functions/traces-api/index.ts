@@ -515,24 +515,13 @@ Deno.serve(async (req) => {
     return json({ ok: true, team: team ?? null });
   }
 
-  async function findTeamConflict(pid: string): Promise<string | null> {
+  async function findTeamConflict(pid: string): Promise<boolean> {
     const cleanPid = pid.trim().toUpperCase();
     const [{ data: leadRows }, { data: memRows }] = await Promise.all([
-      db.from("teams").select("team_name").eq("leader_id", cleanPid).limit(1),
+      db.from("teams").select("id").eq("leader_id", cleanPid).limit(1),
       db.from("team_members").select("team_id").eq("participant_id", cleanPid).limit(1),
     ]);
-    if (Array.isArray(leadRows) && leadRows.length > 0) {
-      return String(leadRows[0]?.team_name || "another team");
-    }
-    if (Array.isArray(memRows) && memRows.length > 0) {
-      const { data: teamRow } = await db
-        .from("teams")
-        .select("team_name")
-        .eq("id", memRows[0].team_id)
-        .maybeSingle();
-      return String(teamRow?.team_name || "another team");
-    }
-    return null;
+    return Boolean(leadRows?.length || memRows?.length);
   }
 
   async function syncTeamMembersOnParticipants(
@@ -580,8 +569,8 @@ Deno.serve(async (req) => {
     if (!session) return json({ ok: false, error: "Unauthorized" }, 401);
     const pid = String(payload.participantId ?? "").trim().toUpperCase();
     if (!pid) return json({ ok: false, error: "Participant ID required" }, 400);
-    const conflictTeamName = await findTeamConflict(pid);
-    return json({ ok: true, conflictTeamName });
+    const inTeam = await findTeamConflict(pid);
+    return json({ ok: true, inTeam });
   }
 
   if (action === "team_create") {
@@ -612,7 +601,7 @@ Deno.serve(async (req) => {
     for (const m of memberRows) {
       const conflict = await findTeamConflict(m.participant_id);
       if (conflict) {
-        return json({ ok: false, error: `${m.full_name} (${m.participant_id}) is already in team "${conflict}".` }, 409);
+        return json({ ok: false, error: `${m.full_name} (${m.participant_id}) is already in a team.` }, 409);
       }
     }
 
@@ -664,7 +653,7 @@ Deno.serve(async (req) => {
     if (team.is_locked) return json({ ok: false, error: "Team is locked" }, 403);
 
     const conflict = await findTeamConflict(pid);
-    if (conflict) return json({ ok: false, error: `${pid} is already in team "${conflict}".` }, 409);
+    if (conflict) return json({ ok: false, error: `${pid} is already in a team.` }, 409);
 
     const newRow = {
       team_id: teamId,
