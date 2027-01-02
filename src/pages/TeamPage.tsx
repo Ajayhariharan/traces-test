@@ -3,6 +3,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { BRAND } from "@/config/brand";
 import { eventsData } from "@/data/events";
+import { compareMissionTimes } from "@/lib/missionSchedule";
 import { teamData } from "@/data/team";
 import { CardSpread, type SpreadCardItem } from "@/components/team/CardSpread";
 import { CleanTeamCard, type TeamEntry } from "@/components/team/CleanTeamCard";
@@ -472,6 +473,8 @@ export function TeamPage() {
 
     const groups = eventsData
       .filter((ev) => ev.coordinators.length > 0)
+      .slice()
+      .sort(compareMissionTimes)
       .map((ev) => ({
         slug: ev.slug,
         title: ev.title,
