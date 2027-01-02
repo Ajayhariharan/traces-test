@@ -96,12 +96,17 @@ export async function loadGaja() {
   const sheet = new Image();
   sheet.src = "/assets/gaja/guardian-celestial.png";
   await sheet.decode();
+  // Pre-rasterize into an offscreen canvas so every frame uses clean canvas-to-canvas blitting.
+  const sprite = document.createElement("canvas");
+  sprite.width = sheet.width;
+  sprite.height = sheet.height;
+  sprite.getContext("2d")!.drawImage(sheet, 0, 0);
   // Blend the near legs into the belly while keeping the far legs opaque.
   const nearLegs = document.createElement("canvas");
   nearLegs.width = sheet.width;
   nearLegs.height = sheet.height;
   const blend = nearLegs.getContext("2d")!;
-  blend.drawImage(sheet, 0, 0);
+  blend.drawImage(sprite, 0, 0);
   blend.globalCompositeOperation = "destination-in";
   const fade = blend.createLinearGradient(0, 510, 0, 655);
   fade.addColorStop(0, "transparent");
@@ -122,7 +127,7 @@ export async function loadGaja() {
     ctx.translate(-550, -565);
     ctx.imageSmoothingQuality = "high";
     function part(name: keyof typeof atlas, x: number, y: number, px: number, py: number,
-      angle = 0, sx = 1, sy = sx, source: CanvasImageSource = sheet) {
+      angle = 0, sx = 1, sy = sx, source: CanvasImageSource = sprite) {
       const [u, v, w, h] = atlas[name];
       ctx.save();
       ctx.translate(x, y);
@@ -175,7 +180,7 @@ export async function loadGaja() {
     part("tail", 838 - up * 50, 638 - lift, 25, 22, (pose.tail ?? 0) * -0.38, 0.89);
     function leg(front: boolean, x: number, y: number, size: number, turn: number, step = 0, near = false) {
       part(front ? "fore" : "hind", x, y - step * 34 - flight * 36, front ? 101 : 106, 70,
-        turn + step * 0.17 - flight * (front ? 0.22 : 0.38), size, size, near ? nearLegs : sheet);
+        turn + step * 0.17 - flight * (front ? 0.22 : 0.38), size, size, near ? nearLegs : sprite);
     }
     // Transfer weight to the hind legs before lifting the front pair.
     leg(false, 580 - 102 * up, 729, 0.86, 0.14 - stride, pose.hindL);

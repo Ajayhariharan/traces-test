@@ -10,6 +10,7 @@ import { BifrostEnvironment } from "@/components/visual/BifrostEnvironment";
 import { visualConfig } from "@/config/visual";
 import type { LoggedInParticipant } from "@/components/LoginModal";
 import { SkyAtmosphere } from "@/components/SkyAtmosphere";
+import { OrbitingRelics } from "@/components/OrbitingRelics";
 import { TracesLogoAssembly } from "@/components/TracesLogoAssembly";
 import { AwakeningFxCanvas, type FxController } from "@/components/home/awakening/AwakeningFxCanvas";
 import { AsgardEnergySvg, type AsgardEnergyRefs } from "@/components/home/asgard/AsgardEnergySvg";
@@ -153,6 +154,7 @@ export function Home({
   const skyParallaxRef = useRef<HTMLDivElement | null>(null);
   const mountainParallaxRef = useRef<HTMLDivElement | null>(null);
   const stoneParallaxRef = useRef<HTMLDivElement | null>(null);
+  const relicScatterRef = useRef(0);
   const fadeBottomRef = useRef<HTMLDivElement | null>(null);
   const sec1CueRef = useRef<HTMLButtonElement | null>(null);
   const sec1DateRef = useRef<HTMLDivElement | null>(null);
@@ -434,6 +436,7 @@ export function Home({
       tl.eventCallback("onUpdate", () => {
         const t = tl.time();
         const awakenP = gsap.utils.clamp(0, 1, t / INTRO_OFFSET);
+        relicScatterRef.current = gsap.utils.clamp(0, 1, (t - INTRO_OFFSET) / 4.8);
 
         if (sec2LayerRef.current) {
           sec2LayerRef.current.style.pointerEvents =
@@ -1217,6 +1220,9 @@ export function Home({
               className="traces-stone-rise h-full w-full object-fill brightness-[1.10]"
             />
           </div>
+
+          {/* 6 Orbiting Rune Relics circling behind (z-24) and in front (z-26) of the stone altar */}
+          <OrbitingRelics scatterRef={relicScatterRef} />
 
           {/* Contact shadow sitting directly on top slab of /brand/stone.png */}
           <div

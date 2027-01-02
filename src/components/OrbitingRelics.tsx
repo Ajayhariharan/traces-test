@@ -126,11 +126,17 @@ export function OrbitingRelics({
       const depth = sinA;
       const depthNorm = (depth + 1) * 0.5; // 0..1
 
+      const isMobile = window.innerWidth < 640;
+      const cx = isMobile ? 50.0 : ORBIT_CX;
+      const cy = isMobile ? 68.5 : ORBIT_CY;
+      const rx = isMobile ? 34.0 : ORBIT_RX;
+      const ry = isMobile ? 9.0 : ORBIT_RY;
+
       const scatter = scatterRef ? Math.max(0, Math.min(1, scatterRef.current)) : 0;
       const [sx, sy] = RELIC_SCATTER[idx]!;
-      const leftPct = ORBIT_CX + ORBIT_RX * cosA + sx * scatter;
-      const bobPct = Math.sin(elapsedSec * 1.4 + idx * 1.15) * 0.65;
-      const topPct = ORBIT_CY + ORBIT_RY * sinA + bobPct + sy * scatter;
+      const leftPct = cx + rx * cosA + sx * scatter;
+      const bobPct = Math.sin(elapsedSec * 1.4 + idx * 1.15) * (isMobile ? 0.5 : 0.65);
+      const topPct = cy + ry * sinA + bobPct + sy * scatter;
 
       const eased = easeOutCubic(dropProgress);
       const dropOffsetVh = (1 - eased) * -82;
@@ -146,6 +152,7 @@ export function OrbitingRelics({
         Math.sin(elapsedSec * 0.95 + idx * 1.7) * relic.swayDeg +
         scatter * (idx % 2 === 0 ? -18 : 18);
 
+      el.style.width = isMobile ? `${(parseFloat(relic.width) * 0.85).toFixed(1)}%` : relic.width;
       el.style.left = `${leftPct.toFixed(2)}%`;
       el.style.top = `${topPct.toFixed(2)}%`;
       el.style.zIndex = String(zIndex);

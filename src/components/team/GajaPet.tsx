@@ -612,17 +612,19 @@ function ActivePet({ companion, leaderboard, results = [], demo, tracked, memory
         }}
         className="relative block cursor-pointer touch-none aspect-square w-full rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
       >
+        {activeRealmConfig ? (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-[-20%] rounded-full opacity-55 blur-xl"
+            style={{
+              background: `radial-gradient(circle, ${activeRealmConfig.primaryColor}88 0%, ${activeRealmConfig.secondaryColor}44 45%, transparent 72%)`,
+            }}
+          />
+        ) : null}
         <canvas
           ref={canvas}
           width="576"
           height="288"
-          style={
-            activeRealmConfig
-              ? {
-                  filter: `drop-shadow(0 0 14px ${activeRealmConfig.primaryColor}) drop-shadow(0 0 28px ${activeRealmConfig.secondaryColor}80)`,
-                }
-              : undefined
-          }
           className="pointer-events-none absolute top-0 -left-1/2 h-full w-[200%] max-w-none"
         />
       </div>
